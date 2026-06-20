@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("USER") // USER, ADMIN, SUPERADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  schools   School[] // Schools managed by this user
+}
+
+model School {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // MATERNELLE, PRIMAIRE, SECONDAIRE, SUPERIEUR, AUTO_ECOLE, FORMATION_PRO
+  description String?
+  location    String
+  contactInfo String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ownerId     String?
+  owner       User?    @relation(fields: [ownerId], references: [id])
+
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  name        String   // GRATUIT, PREMIUM, VIP
+  price       Float    @default(0)
+  features    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  schools     School[]
+}
